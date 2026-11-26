@@ -1,0 +1,146 @@
+/* Estilo visual global do app Marpe Star (aplicado via estilo.py -> aplicar_estilo()). */
+
+#MainMenu, header[data-testid="stHeader"], footer {visibility: hidden; height: 0;}
+.block-container {padding-top: 0.5rem; padding-bottom: 0; max-width: 1200px;}
+[data-testid="stVerticalBlock"]:has(.st-key-ms_meio) {gap: 2px;}
+.stApp {background: #f4f6fb;}
+
+/* Cartão de login/cadastro (container "ms_card" em app.py) */
+.st-key-ms_card {
+    background: #fff; border-radius: 16px !important; padding: 1.2rem 1.6rem !important;
+    box-shadow: 0 6px 24px rgba(11,31,75,.08); border-top: 4px solid #D4A437 !important;}
+[data-testid="stElementToolbar"] {display: none;}
+.ms-titulo {color: #0B1F4B !important; font-weight: 800 !important; font-size: 1.7rem !important; margin: 0;}
+.ms-sub {color: #5b6478 !important; font-size: 1rem !important; margin-top: .2rem;}
+
+/* Indicador de etapas do assistente de cadastro (função passos() em app.py) */
+.ms-passos {display: flex; gap: .5rem; margin: 1rem 0 1.4rem 0;}
+.ms-passo {flex: 1; text-align: center; padding: .55rem; border-radius: 10px;
+           background: #e8ecf5; color: #5b6478; font-weight: 600; font-size: .9rem;}
+.ms-passo.ativo {background: #0B1F4B; color: #fff;}
+.ms-passo.feito {background: #D4A437; color: #0B1F4B;}
+
+/* Selos (badge) de cliente encontrado/novo cliente */
+.ms-badge {display: inline-block; padding: .25rem .7rem; border-radius: 999px;
+           font-weight: 700; font-size: .8rem;}
+.ms-badge.ok {background: #e3f5ea; color: #1b7a3d;}
+.ms-badge.novo {background: #fdecec; color: #b3141f;}
+
+/* Textos e campos de formulário */
+.stApp, .st-key-ms_card {color-scheme: light;}
+.st-key-ms_card p, .st-key-ms_card label, .st-key-ms_card span,
+.st-key-ms_card li, .st-key-ms_card summary, [data-testid="stWidgetLabel"] p {color: #0B1F4B;}
+[data-testid="stCaptionContainer"] p {color: #5b6478 !important;}
+[data-baseweb="input"], [data-baseweb="base-input"] {
+    background: #fff !important; border-color: #cfd6e4 !important;}
+[data-baseweb="input"]:focus-within {border-color: #0B1F4B !important;}
+.stTextInput input {background: #fff !important; color: #0B1F4B !important;
+    -webkit-text-fill-color: #0B1F4B !important; caret-color: #0B1F4B;}
+.stTextInput input::placeholder {color: #9aa3b5 !important; -webkit-text-fill-color: #9aa3b5 !important;}
+.stTextInput input:disabled {background: #eef1f7 !important; color: #5b6478 !important;
+    -webkit-text-fill-color: #5b6478 !important;}
+.stTextInput button svg {fill: #5b6478 !important;}
+[data-testid="stForm"] {border: 1px solid #e1e6f0 !important; background: #fff !important;}
+
+/* Abas */
+button[data-baseweb="tab"] p {color: #5b6478 !important; font-weight: 600;}
+button[data-baseweb="tab"][aria-selected="true"] p {color: #D7182A !important;}
+[data-baseweb="tab-highlight"] {background: #D7182A !important;}
+[data-baseweb="tab-border"] {background: #e1e6f0 !important;}
+
+/* Expander (ex.: "Esqueci minha senha") */
+[data-testid="stExpander"] details {background: #fff !important; border-color: #e1e6f0 !important;}
+[data-testid="stExpander"] summary:hover p {color: #D7182A !important;}
+
+[data-testid="stCheckbox"] label span:first-child {border-color: #9aa3b5;}
+
+/* Botões */
+.stButton button, .stFormSubmitButton button {
+    background: #fff; color: #0B1F4B; border: 1px solid #cfd6e4; font-weight: 600;}
+.stButton button:hover, .stFormSubmitButton button:hover {border-color: #D7182A; color: #D7182A;}
+.stButton button[kind^="primary"], .stFormSubmitButton button[kind^="primary"] {
+    background: #D7182A !important; color: #fff !important; border: none !important; font-weight: 700;}
+.stButton button[kind^="primary"] p, .stFormSubmitButton button[kind^="primary"] p {color: #fff !important;}
+.stButton button[kind^="primary"]:hover,
+.stFormSubmitButton button[kind^="primary"]:hover {background: #b3141f !important;}
+
+img {border-radius: 12px;}
+
+/* Botão "Acesso interno" no canto direito do título do cartão (app.py: main, bloco 2.1) */
+.st-key-ms_acesso_interno .stButton button {
+    background: #0B1F4B !important; border: 2px solid #0B1F4B !important; border-radius: 999px !important;
+    min-height: 0; padding: .35rem .9rem !important; box-shadow: 0 3px 10px rgba(11,31,75,.25);}
+.st-key-ms_acesso_interno .stButton button p {font-size: .85rem; color: #fff !important; font-weight: 700;
+                                              white-space: nowrap;}
+.st-key-ms_acesso_interno .stButton button:hover {background: #D7182A !important; border-color: #D7182A !important;}
+.st-key-ms_acesso_interno .stButton button:hover p {color: #fff !important;}
+
+/* Painéis de campanhas (app.py: painel_campanhas / painel_pontuacao) */
+.st-key-ms_painel_campanhas, .st-key-ms_painel_pontuacao, .st-key-ms_admin {
+    background: #fff; border-radius: 16px; padding: 1.2rem 1.6rem;
+    box-shadow: 0 6px 24px rgba(11,31,75,.08); border-top: 4px solid #D7182A; color: #0B1F4B;}
+.ms-camp-grade {display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: .6rem;
+                align-items: start;}
+/* Contadores clicáveis: campanhas (ms_btn_*) e pontuação (ms_pbtn_*) - mostram/ocultam a lista.
+   Cada botão define suas cores nas variáveis --claro (fundo), --cor (texto/borda) e --forte (selecionado). */
+.st-key-ms_contadores {max-width: 420px; margin: .4rem 0;}
+.st-key-ms_pont_totais {margin: .4rem 0 .6rem 0;}
+.st-key-ms_btn_ativa, .st-key-ms_pbtn_ativa {--claro: #e3f5ea; --cor: #1b7a3d; --forte: #1b7a3d; --sombra: rgba(27,122,61,.35);}
+.st-key-ms_btn_encerrada, .st-key-ms_pbtn_encerrada {--claro: #e8ecf5; --cor: #5b6478; --forte: #4a5263; --sombra: rgba(58,65,80,.35);}
+.st-key-ms_pbtn_ano {--claro: #e4edfb; --cor: #1f5fbf; --forte: #1f5fbf; --sombra: rgba(31,95,191,.35);}
+[class*="st-key-ms_btn_"] .stButton button, [class*="st-key-ms_pbtn_"] .stButton button {
+    border-radius: 12px !important; padding: .6rem !important; border: 2px solid transparent !important;
+    height: auto; box-shadow: none; transition: background .15s;
+    background: var(--claro) !important; color: var(--cor) !important;}
+[class*="st-key-ms_btn_"] .stButton button p, [class*="st-key-ms_pbtn_"] .stButton button p {
+    background: transparent !important; color: var(--cor) !important; font-size: .85rem; font-weight: 600;}
+[class*="st-key-ms_btn_"] .stButton button strong, [class*="st-key-ms_pbtn_"] .stButton button strong {
+    display: block; font-size: 2rem; line-height: 1.1;}
+[class*="st-key-ms_btn_"] .stButton button:hover, [class*="st-key-ms_pbtn_"] .stButton button:hover {
+    border-color: var(--cor) !important;}
+/* Selecionado: cor forte com texto branco */
+[class*="st-key-ms_btn_"] .stButton button[kind^="primary"],
+[class*="st-key-ms_pbtn_"] .stButton button[kind^="primary"] {
+    background: var(--forte) !important; border-color: var(--forte) !important;
+    box-shadow: 0 4px 14px var(--sombra) !important;}
+[class*="st-key-ms_btn_"] .stButton button[kind^="primary"] p,
+[class*="st-key-ms_pbtn_"] .stButton button[kind^="primary"] p {color: #fff !important;}
+.ms-secao {font-weight: 800; color: #0B1F4B; margin: .8rem 0 .4rem 0 !important; text-transform: uppercase;
+           font-size: .8rem; letter-spacing: .05em;}
+.ms-camp {border: 1px solid #e1e6f0; border-left: 5px solid #1b7a3d; border-radius: 10px;
+          padding: .6rem .8rem; background: #fff;}
+.ms-camp.futura {border-left-color: #D4A437;}
+.ms-camp.encerrada {border-left-color: #9aa3b5; opacity: .75;}
+.ms-camp-nome {font-weight: 800; color: #0B1F4B;}
+.ms-camp-per {font-size: .8rem; color: #5b6478;}
+.ms-camp-mec {font-size: .9rem; color: #0B1F4B; margin-top: .2rem;}
+.ms-camp-regra {font-size: .8rem; color: #b3141f; font-weight: 600; margin-top: .2rem;}
+
+.ms-pont {border: 1px solid #e1e6f0; border-radius: 12px; padding: .8rem 1rem; margin-bottom: .7rem;}
+.ms-pont.encerrada {background: #f7f8fb;}
+.ms-pont-cab {display: flex; justify-content: space-between; gap: .5rem;}
+.ms-pont-est {font-weight: 800; color: #D4A437; white-space: nowrap;}
+.ms-barra {height: 8px; background: #e8ecf5; border-radius: 999px; margin: .5rem 0; overflow: hidden;}
+.ms-barra div {height: 100%; background: linear-gradient(90deg, #D4A437, #D7182A);}
+.ms-unids {display: flex; flex-wrap: wrap; gap: .5rem;}
+.ms-unid {flex: 1 1 220px; border-radius: 10px; padding: .45rem .6rem; background: #f4f6fb; font-size: .85rem;}
+.ms-unid em {font-style: normal; font-size: .75rem; color: #5b6478;}
+.ms-unid.cumprida {background: #e3f5ea;}
+.ms-unid.andamento {background: #fff6e0;}
+.ms-unid.perdida {background: #fdecec;}
+.ms-unid-cab {font-weight: 700; color: #0B1F4B;}
+.ms-etapas {display: flex; flex-wrap: wrap; gap: .3rem; margin-top: .3rem;}
+.ms-etapa {background: #fff; border: 1px solid #e1e6f0; border-radius: 999px; padding: .1rem .5rem;
+           font-size: .75rem; color: #5b6478;}
+.ms-etapa.ok {border-color: #1b7a3d; color: #1b7a3d;}
+
+/* Produtos participantes (app.py: _html_participantes) */
+.ms-part {margin-top: .5rem;}
+.ms-part summary, .ms-part-tit {cursor: pointer; font-size: .8rem; font-weight: 700; color: #0B1F4B;}
+.ms-part summary:hover {color: #D7182A;}
+.ms-part-grupo {font-size: .75rem; font-weight: 700; color: #5b6478; margin: .35rem 0 .2rem 0;}
+.ms-prods {display: flex; flex-wrap: wrap; gap: .3rem;}
+.ms-prod {background: #f4f6fb; border: 1px solid #e1e6f0; border-radius: 8px; padding: .1rem .45rem;
+          font-size: .75rem; color: #0B1F4B;}
+.ms-prod.ok {background: #e3f5ea; border-color: #1b7a3d;}
+.ms-prod b {color: #1b7a3d;}
