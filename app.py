@@ -19,7 +19,7 @@ import requests
 import streamlit as st
 
 import campanhas as cp
-from estilo import aplicar_estilo
+from estilo import aplicar_estilo, img_html
 from senhas import conferir_senha, gerar_hash_senha
 
 BASE_DIR = Path(__file__).resolve().parent
@@ -31,8 +31,12 @@ CAMPANHAS_CSV = PASTA_BASES / str(date.today().year) / "campanhas" / "campanhas.
 APURACOES_DIR = PASTA_BASES / str(date.today().year) / "apuracoes"
 HEADER_IMG = BASE_DIR / "imagens" / "banners" / "header.jpg"
 FOOTER_IMG = BASE_DIR / "imagens" / "banners" / "footer.jpg"
-LANDSCAPE_IMG = BASE_DIR / "imagens" / "banners" / "placeholder landscape.png"
 BACKGROUND_IMG = BASE_DIR / "imagens" / "banners" / "background.jpg"
+LOGO_COLORIDA = BASE_DIR / "imagens" / "marpe" / "Marpe Distribuidora colorida.png"
+LOGO_BRANCA = BASE_DIR / "imagens" / "marpe" / "Marpe Distribuidora branca.png"
+PROMOCOES_DIR = BASE_DIR / "imagens" / "promoções"
+EXT_IMAGEM = {".jpg", ".jpeg", ".png", ".webp", ".gif"}
+CARROSSEL_SEG = 5
 
 COD_NOVO_CLIENTE = "60999"
 CADASTRO_COLUNAS = [
@@ -351,7 +355,7 @@ def etapa_cnpj() -> None:
         st.error("CNPJ inválido. Confira os números digitados.")
         return
     if buscar_cadastro(dig):
-        st.warning("Este CNPJ já está cadastrado no Marpe Star. Use o botão **Entrar**.")
+        st.warning("Este CNPJ já está cadastrado no Marpe Star. Volte para o login e entre com sua senha.")
         return
 
     base = carregar_clientes_totais().get(dig)
@@ -530,9 +534,14 @@ def etapa_concluido() -> None:
     st.balloons()
     st.success(f"Bem-vindo ao Marpe Star, **{r['FANTASIA'] or r['NOME']}**! Seu cadastro foi concluído.")
     st.write("Agora você já pode acumular estrelas nas suas compras e resgatar prêmios exclusivos.")
-    if st.button("Fazer novo cadastro"):
+    b_login, b_novo = st.columns(2)
+    entrar = b_login.button("Entrar agora", type="primary", use_container_width=True)
+    novo = b_novo.button("Fazer novo cadastro", use_container_width=True)
+    if entrar or novo:
         for k in ("cnpj", "cliente_base", "dados", "cadastro_final", "email_verificado", "cod_cadastro"):
             st.session_state.pop(k, None)
+        if entrar:
+            st.session_state.ms_modo = "login"
         ir_para(0)
 
 
@@ -661,27 +670,19 @@ def tela_meus_dados() -> None:
     _salvar_meus_dados(cnpj_dig, novos)
 
 
-def tela_login() -> None:
-    if st.session_state.get("logado"):
-        c = st.session_state.logado
-        st.success(f"Olá, **{c['FANTASIA'] or c['NOME']}**! Você está conectado ao Marpe Star.")
-        editando = st.session_state.get("ms_editar_dados", False)
-        b_dados, b_sair = st.columns(2)
-        if b_dados.button("✏️ Meus dados", type="primary" if editando else "secondary",
-                          key="ms_btn_meus_dados", use_container_width=True):
-            st.session_state.ms_editar_dados = not editando
-            st.rerun()
-        if b_sair.button("Sair", key="ms_btn_sair", use_container_width=True):
-            for k in ("logado", "ms_editar_dados", "ms_dados_pendentes", "cod_novo_email"):
-                st.session_state.pop(k, None)
-            st.rerun()
-        if editando:
-            tela_meus_dados()
-        return
+def sair() -> None:
+    for k in ("logado", "ms_editar_dados", "ms_dados_pendentes", "cod_novo_email"):
+        st.session_state.pop(k, None)
+    st.rerun()
 
-    with st.form("form_login"):
-        cnpj = st.text_input("CNPJ", placeholder="00.000.000/0000-00", max_chars=18, key="login_cnpj")
-        senha = st.text_input("Senha", type="password", key="login_senha")
+
+def tela_login() -> None:
+    # Os ícones à esquerda dos campos vêm do estilo.css (.st-key-login_cnpj / .st-key-login_senha).
+    with st.form("form_login", border=False):
+        cnpj = st.text_input("CNPJ", placeholder="CNPJ da empresa", max_chars=18, key="login_cnpj",
+                             label_visibility="collapsed")
+        senha = st.text_input("Senha", type="password", placeholder="Senha", key="login_senha",
+                              label_visibility="collapsed")
         entrar = st.form_submit_button("Entrar", type="primary", use_container_width=True)
     if entrar:
         cad = buscar_cadastro(so_digitos(cnpj))
@@ -716,7 +717,7 @@ def tela_recuperar_senha() -> None:
         if enviar:
             cad = buscar_cadastro(so_digitos(cnpj))
             if not cad:
-                st.error("CNPJ não encontrado no Marpe Star. Faça seu cadastro na aba **Quero me cadastrar**.")
+                st.error("CNPJ não encontrado no Marpe Star. Faça seu cadastro em **Cadastrar minha empresa**.")
                 return
             try:
                 _enviar_codigo_recuperacao(cad["EMAIL"])
@@ -930,15 +931,25 @@ def painel_pontuacao(cliente: dict, lista: list[cp.Campanha], hoje: date) -> Non
     }
     rotulos = {"ano": f"no ano de {hoje.year}", "ativa": "em campanhas ativas",
                "encerrada": "em campanhas encerradas"}
+    total_ano = sum(r.estrelas for r in grupos["ano"])
+    total_ativas = sum(r.estrelas for r in grupos["ativa"])
 
     # As campanhas só aparecem depois de clicar em um dos totais; clicar de novo recolhe.
     filtro = st.session_state.get("ms_pont_filtro")
     with st.container(key="ms_painel_pontuacao"):
-        st.markdown('<p class="ms-titulo">Minha pontuação</p>', unsafe_allow_html=True)
+        st.markdown(
+            '<p class="ms-pont-titulo">Minha Pontuação</p>'
+            f'<p class="ms-pont-total">{_num_br(total_ano)} Estrela{"s" if total_ano != 1 else ""}'
+            f' <span>★</span></p>'
+            f'<p class="ms-pont-ativas"><b>{_num_br(total_ativas)}</b> estrela{"s" if total_ativas != 1 else ""}'
+            f' em campanhas ativas · {hoje.year}</p>'
+            '<p class="ms-pont-dica">Toque em um dos totais para ver o detalhe por campanha</p>',
+            unsafe_allow_html=True,
+        )
         with st.container(key="ms_pont_totais"):
             for coluna, (valor, itens) in zip(st.columns(3), grupos.items()):
                 total = sum(r.estrelas for r in itens)
-                rotulo = f"**⭐ {total}** estrela{'s' if total != 1 else ''} {rotulos[valor]}"
+                rotulo = f"**⭐ {_num_br(total)}** {rotulos[valor]}"
                 if coluna.button(rotulo, key=f"ms_pbtn_{valor}", use_container_width=True,
                                  type="primary" if filtro == valor else "secondary"):
                     st.session_state.ms_pont_filtro = None if filtro == valor else valor
@@ -1387,18 +1398,140 @@ def tela_admin(hoje: date) -> None:
             _aba_premios(rel, lista, hoje)
 
 
+# ---------------------------------------------------------------- carrossel de promoções
+def imagens_carrossel(hoje: date) -> list[Path]:
+    """Imagens do carrossel da tela de entrada, nesta ordem:
+    1) lançamentos do mês: imagens/promoções/AAAA/MM/ - o nome do arquivo começa pelo CODPROMO
+       (ex.: "2026000001.jpg"); a imagem sai do carrossel quando a campanha estiver encerrada;
+    2) permanentes: imagens/promoções/permanente/ - sempre exibidas.
+    """
+    def listar(pasta: Path) -> list[Path]:
+        if not pasta.is_dir():
+            return []
+        return sorted((p for p in pasta.iterdir() if p.suffix.lower() in EXT_IMAGEM), key=lambda p: p.name.lower())
+
+    situacao = {c.codigo: c.status(hoje) for c in carregar_campanhas(_mtime(CAMPANHAS_CSV))}
+    pasta_ano = PROMOCOES_DIR / str(hoje.year)
+    do_mes = listar(pasta_ano / f"{hoje.month:02d}") or listar(pasta_ano / str(hoje.month))
+    do_mes = [p for p in do_mes if situacao.get(re.match(r"\d*", p.stem).group()) != "encerrada"]
+    return do_mes + listar(PROMOCOES_DIR / "permanente")
+
+
+def _mover_carrossel(passo: int, total: int) -> None:
+    st.session_state.ms_car_idx = (st.session_state.get("ms_car_idx", 0) + passo) % total
+    st.session_state.ms_car_t = time.time()
+
+
+@st.fragment(run_every=CARROSSEL_SEG)
+def carrossel_promocoes() -> None:
+    """Troca de imagem a cada CARROSSEL_SEG segundos (só este bloco é reexecutado) e pelas setas."""
+    imagens = imagens_carrossel(date.today())
+    if not imagens:
+        return
+    total = len(imagens)
+    idx = st.session_state.get("ms_car_idx", 0) % total
+    agora = time.time()
+    if agora - st.session_state.get("ms_car_t", 0) >= CARROSSEL_SEG - 0.5:
+        if "ms_car_t" in st.session_state:
+            idx = (idx + 1) % total
+        st.session_state.ms_car_t = agora
+    st.session_state.ms_car_idx = idx
+
+    with st.container(key="ms_carrossel"):
+        st.image(str(imagens[idx]), use_container_width=True)
+        if total > 1:
+            st.button("‹", key="ms_car_ant", on_click=_mover_carrossel, args=(-1, total))
+            st.button("›", key="ms_car_prox", on_click=_mover_carrossel, args=(1, total))
+            pontos = "".join(f'<span class="{"ativo" if i == idx else ""}"></span>' for i in range(total))
+            st.markdown(f'<div class="ms-car-pontos">{pontos}</div>', unsafe_allow_html=True)
+
+
 # ---------------------------------------------------------------- app
+def tela_entrada() -> None:
+    """Tela sem login: carrossel de promoções e, abaixo, o cartão central (logo + login ou
+    assistente de cadastro) sobre fundo claro."""
+    modo = st.session_state.get("ms_modo") or "login"
+    st.write("")
+    _, faixa, _ = st.columns([1, 4, 1])
+    with faixa:
+        carrossel_promocoes()
+    _, meio, _ = st.columns([1, 1.6, 1] if modo == "login" else [1, 3, 1])
+    with meio:
+        with st.container(key="ms_card"):
+            st.markdown(f'<div class="ms-logo">{img_html(LOGO_COLORIDA, alt="Marpe Distribuidora")}</div>',
+                        unsafe_allow_html=True)
+            if modo == "login":
+                st.markdown('<p class="ms-card-tit">Login do Cliente - Clube de Vantagens</p>',
+                            unsafe_allow_html=True)
+                tela_login()  # CNPJ + senha e "Esqueci minha senha"
+                with st.container(key="ms_links"):
+                    if st.button("Cadastrar minha empresa", key="ms_link_cadastro", type="tertiary"):
+                        st.session_state.ms_modo = "cadastro"
+                        st.rerun()
+            else:
+                st.markdown('<p class="ms-card-tit">Cadastro da Empresa - Clube de Vantagens</p>',
+                            unsafe_allow_html=True)
+                tela_cadastro()  # assistente de 5 etapas (CNPJ -> dados -> verificação -> senha -> concluído)
+                with st.container(key="ms_links"):
+                    if st.button("← Já tenho cadastro: entrar", key="ms_link_login", type="tertiary"):
+                        st.session_state.ms_modo = "login"
+                        st.rerun()
+        with st.container(key="ms_rodape_login"):
+            if st.button("🔒 Acesso interno", key="ms_link_interno", type="tertiary"):
+                _ir_para_admin(True)
+            st.markdown(f'<p class="ms-copy">© {date.today().year} Marpe Distribuidora - '
+                        'Todos os direitos reservados.</p>', unsafe_allow_html=True)
+
+
+def area_cliente(hoje: date) -> None:
+    """Cliente logado: barra superior + banner de boas-vindas, pontuação, campanhas e rodapé."""
+    c = st.session_state.logado
+    nome = c.get("FANTASIA") or c.get("NOME")
+    lista_campanhas = carregar_campanhas(_mtime(CAMPANHAS_CSV))
+
+    with st.container(key="ms_topo"):
+        logo, usuario = st.columns([2, 1], vertical_alignment="center")
+        logo.markdown(img_html(LOGO_BRANCA, "ms-topo-logo", "Marpe Distribuidora"), unsafe_allow_html=True)
+        with usuario.container(key="ms_usuario"):
+            with st.popover(f"👤 {nome}", use_container_width=True):
+                st.caption(f"CNPJ {formatar_cnpj(c.get('CNPJ', ''))}")
+                if st.button("✏️ Meus dados", key="ms_menu_dados", use_container_width=True):
+                    st.session_state.ms_editar_dados = True
+                    st.rerun()
+                if st.button("Sair", key="ms_menu_sair", use_container_width=True):
+                    sair()
+        st.markdown(
+            f'<div class="ms-banner"><div class="ms-banner-marca">'
+            f'{img_html(LOGO_BRANCA, "ms-banner-logo", "Marpe")}<span class="ms-star">STAR</span></div>'
+            f'<p class="ms-banner-ola">Olá, {html.escape(nome)}!</p>'
+            '<p class="ms-banner-sub">Bem-vindo ao seu Clube de Vantagens.</p></div>',
+            unsafe_allow_html=True,
+        )
+
+    if st.session_state.get("ms_editar_dados"):
+        with st.container(key="ms_painel_dados"):
+            titulo, fechar = st.columns([5, 1], vertical_alignment="center")
+            titulo.markdown('<p class="ms-titulo">Meus dados</p>', unsafe_allow_html=True)
+            if fechar.button("✕ Fechar", key="ms_fechar_dados", use_container_width=True):
+                for k in ("ms_editar_dados", "ms_dados_pendentes", "cod_novo_email"):
+                    st.session_state.pop(k, None)
+                st.rerun()
+            tela_meus_dados()
+
+    painel_pontuacao(c, lista_campanhas, hoje)
+    painel_campanhas(lista_campanhas, hoje)
+    st.image(str(FOOTER_IMG), use_container_width=True)
+
+
 def main() -> None:
-    """Monta a página na ordem em que ela aparece na tela, de cima para baixo:
-    1) Cabeçalho (HEADER_IMG)
-    2) Bloco central (container "ms_meio"), com os blocos empilhados um embaixo do outro:
-       2.1) cartão "ms_card" com login/cadastro e, no canto direito do título, o botão
-            "Acesso interno", que abre a área administrativa;
-       2.2) painel de campanhas (em vigência/encerradas) - só para o cliente logado;
-       2.3) painel de pontuação do cliente logado (sem login: imagem de paisagem).
-    3) Rodapé (FOOTER_IMG)
-    Com "?admin" na URL (ou pelo botão "Acesso interno"), o bloco central é trocado pela área administrativa (tela_admin).
-    As classes/keys usadas aqui (.st-key-ms_meio, .st-key-ms_card) são estilizadas em aplicar_estilo().
+    """Monta a página conforme a situação do usuário:
+    - Sem login (tela_entrada): cartão central com o logo, login por CNPJ/senha, "Esqueci minha senha",
+      "Cadastrar minha empresa" (assistente de cadastro) e, abaixo do cartão, o link "Acesso interno".
+    - Cliente logado (area_cliente): barra com logo e menu do cliente (Meus dados / Sair), banner de
+      boas-vindas, painel "Minha Pontuação", painel "Campanhas" e rodapé (FOOTER_IMG).
+    - Com "?admin" na URL (ou pelo link "Acesso interno"): cabeçalho (HEADER_IMG), área administrativa
+      dentro do container "ms_meio" (fundo com imagem) e rodapé.
+    As classes/keys usadas aqui (.st-key-ms_*) são estilizadas em estilo.css / aplicar_estilo().
     """
     aplicar_estilo(BACKGROUND_IMG)
     hoje = date.today()
@@ -1410,57 +1543,10 @@ def main() -> None:
             tela_admin(hoje)
         st.image(str(FOOTER_IMG), use_container_width=True)
         return
-    lista_campanhas = carregar_campanhas(_mtime(CAMPANHAS_CSV))
-    # ===== 1) CABEÇALHO: banner de topo (largura total da página) =====
-    st.image(str(HEADER_IMG), use_container_width=True)
-
-    # ===== 2) BLOCO CENTRAL: container "ms_meio" (fundo com imagem, estilizado em aplicar_estilo()) =====
-    with st.container(key="ms_meio"):
-
-        # ---- 2.1) TOPO: cartão branco "ms_card" com título, subtítulo e ações de login/cadastro ----
-        with st.container(key="ms_card"):
-            titulo, interno = st.columns([5, 1], vertical_alignment="center")
-            titulo.markdown('<p class="ms-titulo">Clube de Vantagens Marpe Star</p>', unsafe_allow_html=True)
-            # Atalho para a área administrativa (apuração de pontos, fechamento e sorteios)
-            with interno.container(key="ms_acesso_interno"):
-                if st.button("🔒 Acesso interno", key="ms_btn_interno", use_container_width=True):
-                    _ir_para_admin(True)
-            st.markdown(
-                '<p class="ms-sub">Cadastre sua empresa, acumule estrelas e resgate prêmios exclusivos.</p>',
-                unsafe_allow_html=True,
-            )
-            if st.session_state.get("logado"):
-                # Usuário já autenticado: mostra apenas a tela de boas-vindas/saída.
-                tela_login()
-            else:
-                # Usuário não autenticado: alterna entre os botões "Entrar" / "Quero me cadastrar"
-                # e exibe abaixo deles o formulário da opção escolhida (tela_login ou tela_cadastro).
-                modo = st.session_state.get("ms_modo")
-                b_login, b_cad = st.columns(2)
-                if b_login.button("Entrar", type="primary" if modo == "login" else "secondary",
-                                  use_container_width=True):
-                    st.session_state.ms_modo = None if modo == "login" else "login"
-                    st.rerun()
-                if b_cad.button("Quero me cadastrar", type="primary" if modo == "cadastro" else "secondary",
-                                use_container_width=True):
-                    st.session_state.ms_modo = None if modo == "cadastro" else "cadastro"
-                    st.rerun()
-                if modo == "login":
-                    tela_login()  # formulário de login + "Esqueci minha senha"
-                elif modo == "cadastro":
-                    tela_cadastro()  # assistente de 5 etapas (CNPJ -> dados -> verificação -> senha -> concluído)
-
-        # ---- 2.2 e 2.3) Cliente logado: campanhas e depois a pontuação; sem login: imagem ----
-        st.write("")
-        if st.session_state.get("logado"):
-            painel_campanhas(lista_campanhas, hoje)
-            st.write("")
-            painel_pontuacao(st.session_state.logado, lista_campanhas, hoje)
-        else:
-            st.image(str(LANDSCAPE_IMG), use_container_width=True)
-
-    # ===== 3) RODAPÉ: banner de rodapé (largura total da página) =====
-    st.image(str(FOOTER_IMG), use_container_width=True)
+    if st.session_state.get("logado"):
+        area_cliente(hoje)
+    else:
+        tela_entrada()
 
 
 main()

@@ -3,12 +3,98 @@
 #MainMenu, header[data-testid="stHeader"], footer {visibility: hidden; height: 0;}
 .block-container {padding-top: 0.5rem; padding-bottom: 0; max-width: 1200px;}
 [data-testid="stVerticalBlock"]:has(.st-key-ms_meio) {gap: 2px;}
-.stApp {background: #f4f6fb;}
+.stApp {
+    background-color: #eef1f6;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cpath d='M30 18 L32.5 27.5 L42 30 L32.5 32.5 L30 42 L27.5 32.5 L18 30 L27.5 27.5Z M90 78 L92 86 L100 88 L92 90 L90 98 L88 90 L80 88 L88 86Z' fill='%23D7182A' fill-opacity='.10'/%3E%3C/svg%3E");}
 
-/* Cartão de login/cadastro (container "ms_card" em app.py) */
+/* Cartão de login/cadastro (container "ms_card" em app.py: tela_entrada) */
 .st-key-ms_card {
-    background: #fff; border-radius: 16px !important; padding: 1.2rem 1.6rem !important;
-    box-shadow: 0 6px 24px rgba(11,31,75,.08); border-top: 4px solid #D4A437 !important;}
+    background: #fff; border-radius: 14px !important; padding: 1.6rem 1.8rem 1rem 1.8rem !important;
+    box-shadow: 0 12px 32px rgba(17,30,54,.18); border: 3px solid #111E36 !important;}
+.ms-logo {text-align: center; margin-top: .3rem;}
+.ms-logo img {width: 210px; max-width: 70%; border-radius: 0;}
+.ms-card-tit {text-align: center; color: #111E36 !important; font-weight: 800 !important;
+              font-size: 1.1rem !important; margin: .6rem 0 .2rem 0;}
+.st-key-ms_card [data-testid="stForm"] {border: none !important; padding: 0 !important;}
+.st-key-ms_card [data-testid="stExpander"] details {border: none !important;}
+.st-key-ms_card [data-testid="stExpander"] summary {justify-content: center;}
+.st-key-ms_card [data-testid="stExpander"] summary p {text-decoration: underline; font-weight: 600;}
+
+/* Carrossel de promoções da tela de entrada (app.py: carrossel_promocoes).
+   Proporção fixa 12:5 (ex.: 1200x500 px). Qualquer imagem preenche o quadro e é cortada a partir do topo
+   (object-fit: cover + object-position: top): em artes verticais, aparece o título/cabeçalho da imagem. */
+.st-key-ms_carrossel {position: relative; background: #fff; border: 3px solid #111E36; border-radius: 14px;
+    padding: .8rem; gap: .5rem; box-shadow: 0 12px 32px rgba(17,30,54,.18);}
+.st-key-ms_carrossel img {width: 100%; aspect-ratio: 12 / 5; object-fit: cover; object-position: center top; background: #111E36;
+    border-radius: 10px; animation: ms-fade .6s ease;}
+@keyframes ms-fade {from {opacity: .35;} to {opacity: 1;}}
+.st-key-ms_car_ant, .st-key-ms_car_prox {position: absolute; top: calc(50% - 1.5rem); width: auto !important; z-index: 2;}
+.st-key-ms_car_ant {left: 1.4rem;}
+.st-key-ms_car_prox {right: 1.4rem;}
+.st-key-ms_car_ant button, .st-key-ms_car_prox button {width: 2.4rem; height: 2.4rem; min-height: 0;
+    padding: 0 !important; border-radius: 999px !important; border: none !important;
+    background: rgba(255,255,255,.85) !important; box-shadow: 0 2px 8px rgba(0,0,0,.3);}
+.st-key-ms_car_ant button p, .st-key-ms_car_prox button p {color: #111E36 !important; font-size: 1.8rem; line-height: 1;
+    margin-top: -.2rem;}
+.st-key-ms_car_ant button:hover, .st-key-ms_car_prox button:hover {background: #D7182A !important;}
+.st-key-ms_car_ant button:hover p, .st-key-ms_car_prox button:hover p {color: #fff !important;}
+.ms-car-pontos {display: flex; justify-content: center; gap: .4rem;}
+.ms-car-pontos span {width: 8px; height: 8px; border-radius: 999px; background: #cfd6e4; transition: width .2s;}
+.ms-car-pontos span.ativo {width: 22px; background: #D7182A;}
+
+/* Campos do login com ícone à esquerda (app.py: tela_login) */
+.st-key-login_cnpj [data-baseweb="input"], .st-key-login_senha [data-baseweb="input"] {
+    border: 2px solid #D7182A !important; border-radius: 6px !important; overflow: hidden;}
+.st-key-login_cnpj [data-baseweb="input"]::before, .st-key-login_senha [data-baseweb="input"]::before {
+    content: ""; flex: 0 0 44px; background: #111E36 center / 18px no-repeat;}
+.st-key-login_cnpj [data-baseweb="input"]::before {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='white'%3E%3Cpath d='M4 21V3h11v4h5v14h-7v-4h-2v4H4zm2-2h3v-4h6v4h3V9h-5V5H6v14zm2-11h2v2H8V8zm4 0h2v2h-2V8zm-4 4h2v2H8v-2zm4 0h2v2h-2v-2z'/%3E%3C/svg%3E");}
+.st-key-login_senha [data-baseweb="input"]::before {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='white'%3E%3Cpath d='M7 14a2 2 0 1 1 0-4 2 2 0 0 1 0 4zm5.65-4A6 6 0 1 0 12.65 14H17v3h3v-3h2v-4H12.65z'/%3E%3C/svg%3E");}
+.st-key-login_cnpj input, .st-key-login_senha input {background: #eef3fd !important;}
+
+/* Links (botões "tertiary") do cartão e abaixo dele */
+.stButton button[kind="tertiary"] {background: transparent !important; border: none !important;
+    box-shadow: none !important; min-height: 0; padding: .1rem .3rem;}
+.stButton button[kind="tertiary"] p {color: #111E36 !important; text-decoration: underline; font-weight: 600;}
+.stButton button[kind="tertiary"]:hover p {color: #D7182A !important;}
+.st-key-ms_links, .st-key-ms_rodape_login {align-items: center; text-align: center;}
+.st-key-ms_rodape_login .stButton button[kind="tertiary"] p {color: #5b6478 !important; font-size: .8rem;
+    text-decoration: none;}
+.ms-copy {color: #5b6478 !important; font-size: .8rem !important; text-align: center; margin: 0;}
+
+/* Barra superior + banner de boas-vindas do cliente logado (app.py: area_cliente) */
+.st-key-ms_topo {background: #111E36; border-radius: 14px; overflow: hidden; gap: 0;}
+.st-key-ms_topo [data-testid="stHorizontalBlock"] {padding: .7rem 1.4rem;}
+.ms-topo-logo {height: 42px; width: auto; border-radius: 0 !important;}
+.st-key-ms_usuario [data-testid="stPopover"] button {background: rgba(255,255,255,.08);
+    border: 1px solid rgba(255,255,255,.35); border-radius: 999px;}
+.st-key-ms_usuario [data-testid="stPopover"] button p,
+.st-key-ms_usuario [data-testid="stPopover"] button svg {color: #fff !important; fill: #fff; font-weight: 700;}
+.st-key-ms_usuario [data-testid="stPopover"] button:hover {border-color: #D7182A; background: #D7182A;}
+.st-key-ms_usuario [data-testid="stPopover"] button > div {min-width: 0;}
+.st-key-ms_usuario [data-testid="stPopover"] button p {white-space: nowrap; overflow: hidden; text-overflow: ellipsis;}
+.ms-banner {min-height: 200px; padding: 1.8rem 2.2rem; display: flex; flex-direction: column;
+            justify-content: center; border-top: 3px solid #D7182A;}
+.ms-banner-marca {display: flex; align-items: flex-end; gap: .6rem;}
+.ms-banner-logo {height: 64px; width: auto; border-radius: 0 !important;}
+.ms-star {font-size: 3rem; font-weight: 900; line-height: 1; letter-spacing: .02em;
+          background: linear-gradient(180deg, #FFE9A3 0%, #E6B84A 45%, #B9861F 100%);
+          -webkit-background-clip: text; background-clip: text; color: transparent;
+          filter: drop-shadow(0 2px 3px rgba(0,0,0,.45));}
+.ms-banner-ola {color: #fff !important; font-weight: 900 !important; font-size: 1.6rem !important;
+                text-transform: uppercase; margin: 1rem 0 0 0;}
+.ms-banner-sub {color: #e8ecf5 !important; font-size: 1.1rem !important; margin: 0;}
+
+/* Painel "Minha Pontuação" (app.py: painel_pontuacao) */
+.ms-pont-titulo {text-align: center; color: #111E36 !important; font-weight: 700 !important;
+                 font-size: 1.15rem !important; margin: 0;}
+.ms-pont-total {text-align: center; color: #111E36 !important; font-weight: 900 !important;
+                font-size: 2.6rem !important; line-height: 1.15; margin: .2rem 0 0 0;}
+.ms-pont-total span {color: #111E36;}
+.ms-pont-ativas {text-align: center; color: #5b6478 !important; font-size: 1.05rem !important; margin: .2rem 0 0 0;}
+.ms-pont-ativas b {color: #D7182A; font-size: 1.5rem;}
+.ms-pont-dica {text-align: center; color: #9aa3b5 !important; font-size: .8rem !important; margin: .4rem 0 0 0;}
 [data-testid="stElementToolbar"] {display: none;}
 .ms-titulo {color: #0B1F4B !important; font-weight: 800 !important; font-size: 1.7rem !important; margin: 0;}
 .ms-sub {color: #5b6478 !important; font-size: 1rem !important; margin-top: .2rem;}
@@ -66,25 +152,21 @@ button[data-baseweb="tab"][aria-selected="true"] p {color: #D7182A !important;}
 
 img {border-radius: 12px;}
 
-/* Botão "Acesso interno" no canto direito do título do cartão (app.py: main, bloco 2.1) */
-.st-key-ms_acesso_interno .stButton button {
-    background: #0B1F4B !important; border: 2px solid #0B1F4B !important; border-radius: 999px !important;
-    min-height: 0; padding: .35rem .9rem !important; box-shadow: 0 3px 10px rgba(11,31,75,.25);}
-.st-key-ms_acesso_interno .stButton button p {font-size: .85rem; color: #fff !important; font-weight: 700;
-                                              white-space: nowrap;}
-.st-key-ms_acesso_interno .stButton button:hover {background: #D7182A !important; border-color: #D7182A !important;}
-.st-key-ms_acesso_interno .stButton button:hover p {color: #fff !important;}
-
-/* Painéis de campanhas (app.py: painel_campanhas / painel_pontuacao) */
-.st-key-ms_painel_campanhas, .st-key-ms_painel_pontuacao, .st-key-ms_admin {
-    background: #fff; border-radius: 16px; padding: 1.2rem 1.6rem;
-    box-shadow: 0 6px 24px rgba(11,31,75,.08); border-top: 4px solid #D7182A; color: #0B1F4B;}
+/* Painéis do cliente logado (app.py: painel_pontuacao / painel_campanhas / area_cliente) e área admin */
+.st-key-ms_painel_campanhas, .st-key-ms_painel_pontuacao, .st-key-ms_painel_dados, .st-key-ms_admin {
+    background: #fff; border-radius: 14px; padding: 1.4rem 1.8rem;
+    box-shadow: 0 8px 26px rgba(17,30,54,.10); color: #0B1F4B;}
+.st-key-ms_admin {border-top: 4px solid #D7182A;}
 .ms-camp-grade {display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: .6rem;
                 align-items: start;}
 /* Contadores clicáveis: campanhas (ms_btn_*) e pontuação (ms_pbtn_*) - mostram/ocultam a lista.
    Cada botão define suas cores nas variáveis --claro (fundo), --cor (texto/borda) e --forte (selecionado). */
-.st-key-ms_contadores {max-width: 420px; margin: .4rem 0;}
+.st-key-ms_contadores {margin: .4rem 0;}
+.st-key-ms_contadores .stButton button {min-height: 96px; padding: 1rem !important;}
+.st-key-ms_contadores .stButton button strong {font-size: 2.4rem !important;}
+.st-key-ms_contadores .st-key-ms_btn_ativa {--claro: #1b7a3d; --cor: #fff; --forte: #145c2e;}
 .st-key-ms_pont_totais {margin: .4rem 0 .6rem 0;}
+.st-key-ms_pont_totais .stButton button strong {font-size: 1.5rem !important;}
 .st-key-ms_btn_ativa, .st-key-ms_pbtn_ativa {--claro: #e3f5ea; --cor: #1b7a3d; --forte: #1b7a3d; --sombra: rgba(27,122,61,.35);}
 .st-key-ms_btn_encerrada, .st-key-ms_pbtn_encerrada {--claro: #e8ecf5; --cor: #5b6478; --forte: #4a5263; --sombra: rgba(58,65,80,.35);}
 .st-key-ms_pbtn_ano {--claro: #e4edfb; --cor: #1f5fbf; --forte: #1f5fbf; --sombra: rgba(31,95,191,.35);}
