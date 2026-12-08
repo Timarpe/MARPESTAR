@@ -100,11 +100,19 @@
 .ms-sub {color: #5b6478 !important; font-size: 1rem !important; margin-top: .2rem;}
 
 /* Indicador de etapas do assistente de cadastro (função passos() em app.py) */
-.ms-passos {display: flex; gap: .5rem; margin: 1rem 0 1.4rem 0;}
-.ms-passo {flex: 1; text-align: center; padding: .55rem; border-radius: 10px;
-           background: #e8ecf5; color: #5b6478; font-weight: 600; font-size: .9rem;}
+.ms-passos {margin: 1rem 0 1.4rem 0; overflow: hidden;}
+.ms-passos-faixa {display: flex; gap: .5rem; transition: transform .45s ease;}
+.ms-passo {flex: 1; min-width: 0; text-align: center; padding: .55rem; border-radius: 10px;
+           background: #e8ecf5; color: #5b6478; font-weight: 600; font-size: .9rem;
+           white-space: nowrap; overflow: hidden; text-overflow: ellipsis;}
 .ms-passo.ativo {background: #0B1F4B; color: #fff;}
 .ms-passo.feito {background: #D4A437; color: #0B1F4B;}
+
+/* Mobile: carrossel com 3 etapas visíveis; --desloc (definido em passos()) desliza a faixa */
+@media (max-width: 640px) {
+    .ms-passo {flex: 0 0 calc((100% - 1rem) / 3); font-size: .8rem; padding: .5rem .3rem;}
+    .ms-passos-faixa {transform: translateX(calc(var(--desloc, 0) * -1 * ((100% - 1rem) / 3 + .5rem)));}
+}
 
 /* Selos (badge) de cliente encontrado/novo cliente */
 .ms-badge {display: inline-block; padding: .25rem .7rem; border-radius: 999px;

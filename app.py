@@ -333,7 +333,10 @@ def passos(atual: int) -> None:
         f'<div class="ms-passo {"ativo" if i == atual else "feito" if i < atual else ""}">{n}</div>'
         for i, n in enumerate(nomes)
     )
-    st.markdown(f'<div class="ms-passos">{html}</div>', unsafe_allow_html=True)
+    # No mobile só 3 etapas cabem; desloca a faixa para manter a etapa atual centralizada.
+    desloc = max(0, min(atual - 1, len(nomes) - 3))
+    st.markdown(f'<div class="ms-passos"><div class="ms-passos-faixa" style="--desloc:{desloc}">{html}</div></div>',
+                unsafe_allow_html=True)
 
 
 def ir_para(etapa: int) -> None:
